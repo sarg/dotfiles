@@ -1,0 +1,36 @@
+From: Sergey Trofimov <sarg@sarg.org.ru>
+Subject: [PATCH] Read PNG cLLI and mDCV chunks as unknown chunks.
+
+libpng 1.6.45 added built-in support for the cLLI and mDCV chunks from
+the PNG v3 specification.  Consequently, the global "keep all unknown
+chunks" setting no longer routes these chunks to Skia's user chunk
+callback, so the HDR metadata is silently dropped when decoding.  This
+makes PngHdrMetadataRoundTrip fail with libpng >= 1.6.45.
+
+List cLLI and mDCV explicitly so that libpng still hands them to our
+callback, just as the encoder already does when writing them.
+
+---
+ src/codec/SkPngCodec.cpp | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/codec/SkPngCodec.cpp b/src/codec/SkPngCodec.cpp
+--- a/src/codec/SkPngCodec.cpp
++++ b/src/codec/SkPngCodec.cpp
+@@ -750,7 +750,12 @@ static SkCodec::Result read_header(SkStream* stream, const sk_sp<SkPngCompositeC
+     // This needs to be installed before we read the png header.  Android may store ninepatch
+     // chunks in the header.
+     if (chunkReader) {
+-        png_set_keep_unknown_chunks(png_ptr, PNG_HANDLE_CHUNK_ALWAYS, (png_const_bytep)"", 0);
++        // libpng >= 1.6.45 recognizes cLLI and mDCV.  List them explicitly
++        // so that they are still delivered to the user chunk callback.
++        const char* hdrChunkNames = "cLLI\0"
++                                    "mDCV\0";
++        png_set_keep_unknown_chunks(png_ptr, PNG_HANDLE_CHUNK_ALWAYS,
++                                    (png_const_bytep)hdrChunkNames, 2);
+         png_set_read_user_chunk_fn(png_ptr, (png_voidp)chunkReader.get(), sk_read_user_chunk);
+     }
+ #endif
+-- 
+2.54.0
+

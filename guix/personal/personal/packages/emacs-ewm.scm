@@ -80,8 +80,8 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
 (define-public emacs-ewm
   (package
     (name "emacs-ewm")
-    (properties '((commit . "57394a20ed40ca1767880baa2bfd4aac53934e76")))
-    (version (git-version "0.1.0" "35" (assoc-ref properties 'commit)))
+    (properties '((commit . "3e836e81c12a313d4deab5f9dfb5622242b02b4f")))
+    (version (git-version "0.1.0" "36" (assoc-ref properties 'commit)))
     (source
      (origin
        (method git-fetch)
@@ -90,7 +90,7 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
               (commit (assoc-ref properties 'commit))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "02dpqf04qbm1bsihx45ihkw2dl4hkmn18sqk7gsgk7fycjfind1a"))))
+        (base32 "1ps4kn1jc9kra4rmvaa95khzri74zcpb9xphlwk3vpc8xfm7197z"))))
     (build-system cargo-build-system)
     (arguments
      (list #:install-source? #f
@@ -1706,6 +1706,10 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
   (crate-source "semver-parser" "0.7.0"
                 "18vhypw6zgccnrlm5ps1pwa0khz7ry927iznpr88b87cagr1v2iq"))
 
+(define rust-sendfd-0.4.5
+  (crate-source "sendfd" "0.4.5"
+                "1321n9hymcs95ah0rzpccn38z2rzjz9i1hy67qkicv6fs2xq5yn8"))
+
 (define rust-serde-1.0.228
   (crate-source "serde" "1.0.228"
                 "17mf4hhjxv5m90g42wmlbc61hdhlm6j9hwfkpcnd72rpgzm993ls"))
@@ -2722,6 +2726,7 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
                    rust-semver-0.9.0
                    rust-semver-1.0.27
                    rust-semver-parser-0.7.0
+                   rust-sendfd-0.4.5
                    rust-serde-1.0.228
                    rust-serde-core-1.0.228
                    rust-serde-derive-1.0.228

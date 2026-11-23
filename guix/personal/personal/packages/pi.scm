@@ -12,7 +12,7 @@
 (define-public pi-coding-agent
   (package
     (name "pi-coding-agent")
-    (version "1.5.2")
+    (version "1.7.0")
     (source
      (origin
        (method url-fetch)
@@ -20,7 +20,7 @@
              "https://github.com/earendil-works/pi/releases/download/v"
              version "/pi-linux-x64.tar.gz"))
        (sha256
-        (base32 "1d8cyx77v9va48jgkxy116i3lwgvavjm4hj0nm9f5bkskqn6y741"))))
+        (base32 "0jlgqqm410m2js153aar85wd3is5vi86sx6j3pjpywizx1kyvxs2"))))
     (build-system binary-build-system)
     (arguments
      (list

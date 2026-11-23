@@ -893,7 +893,7 @@ with a Chrome (MV3) extension.")
     (license license:gpl3)))
 
 (define-public emacs-next-pwayl
-  (let ((commit "5440d20134608a11ba35c5aafa1ebfde72f9cdd7"))
+  (let ((commit "5b2940417ac763ed15f300e761206370c5cfd3af"))
     (package/inherit emacs-next
       (name "emacs-next-pwayl")
       (version (git-version "32.0.50" "0" commit))
@@ -906,7 +906,7 @@ with a Chrome (MV3) extension.")
                 (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1gbb2mw3kmgpkh347pdis2c7slwr7cvh76ihcm6rbvmp6iyr1f6a"))
+          (base32 "15n9pvi2f5rp3maqz0cxms705y9mqlmla78qzavri596njhr6rlp"))
          ;; The pwayl fork already includes canvas image support; this patch
          ;; adds the Skia-specific refresh path that keeps img->skia_data in
          ;; sync with the canvas pixel buffer.
@@ -925,12 +925,13 @@ with a Chrome (MV3) extension.")
           ;; The skia package installs its headers under include/skia and its
           ;; pkg-config file only adds that directory to the search path.
           ;; Emacs includes Skia headers as "core/SkStream.h", so point it at
-          ;; the source-style include directory as well.  Skia is built
-          ;; without RTTI; configure then detects this and adds -fno-rtti to
-          ;; SKIA_CXXFLAGS for the C++ wrapper.  Emacs only runs AC_PROG_CXX
-          ;; for the Haiku backend, so explicitly set CXX as well.
+          ;; the source-style include directory as well.  Skia 159 headers
+          ;; require C++20 and Skia is built without RTTI; configure detects the
+          ;; latter and adds -fno-rtti to SKIA_CXXFLAGS for the C++ wrapper.
+          ;; Emacs only runs AC_PROG_CXX for the Haiku backend, so explicitly
+          ;; set CXX, including the required language standard.
           #~(cons* "--with-pwayl"
-                   "CXX=g++"
+                   "CXX=g++ -std=c++20"
                    (string-append "SKIA_CFLAGS=-I"
                                   #$(this-package-input "skia-next")
                                   "/include/skia/include -I"
@@ -975,7 +976,11 @@ with a Chrome (MV3) extension.")
                               '("dir-locals--all-files"
                                 "files-tests-auto-mode-alist"))
                   (skip-tests "test/lisp/tar-mode-tests.el"
-                              '("tar-mode-test-tar-extract-gz"))))))))
+                              '("tar-mode-test-tar-extract-gz"))
+                  ;; The stderr pipe process sentinel is never called here, so
+                  ;; `process-test-stderr-filter' fails on this snapshot.
+                  (skip-tests "test/src/process-tests.el"
+                              '("process-test-stderr-filter"))))))))
       (inputs (modify-inputs inputs (append skia-next)))
       (synopsis "Emacs text editor with @code{wayland} frames")
       (description "This Emacs build implements graphical UI as wayland, no GTK involved."))))

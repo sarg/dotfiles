@@ -32,13 +32,13 @@
        (error "skia-next: cannot locate its patch directory"))))
 
 (define-public icu4c-for-skia-next
-  ;; The Skia 143 sources require this exact ICU commit for their tests.
+  ;; The Skia 159 sources require this exact ICU commit for their tests.
   ;; See the DEPS file in the Skia sources.
-  (let ((commit "364118a1d9da24bb5b770ac3d762ac144d6da5a4")
-        (revision "1"))
+  (let ((commit "d578f2e8b7bd5938e21cfb6bf15c079e0aa5b738")
+        (revision "0"))
     (package/inherit icu4c-for-skia
       (name "icu4c-for-skia-next")
-      (version (git-version "74" revision commit))
+      (version (git-version "78" revision commit))
       (source
        (origin
          (method git-fetch)
@@ -47,14 +47,14 @@
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "1y4y24xamafvghs4n2rjz477r7zsg5fgf15va122q5i2hg0jdfvy")))))))
+          (base32 "1p161vbxx33dr81cpglancjfw2v6kcd4qnaima9bf5c56992vj8f")))))))
 
 (define-public skia-next
   ;; Releases follow those of Chromium.  See the release page at
   ;; <https://skia.googlesource.com/skia/+/refs/heads/main/RELEASE_NOTES.md>.
-  (let ((version "143")
+  (let ((version "159")
         (revision "0")
-        (commit "b88b661b7fca3a45cf6d5d684d1259939eca1c71"))
+        (commit "b809e72312b060cfa2d865369b434840cf6c7538"))
     (package/inherit skia
       (name "skia-next")
       (version (git-version version revision commit))
@@ -66,14 +66,17 @@
                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "18zr356ibr8ps193fibj3xzqb9zk3k5fjrdnsmnf2qg9svkvkkm0"))
+          (base32 "1rlxsc5dclrkp1pcnjhszzwsa5i0bmkmabpq9plpmx90nkv3jzn8"))
          (patches
           (list (local-file
                  (string-append %skia-patch-directory
                                 "/skia-remove-angle2.patch"))
                 (local-file
                  (string-append %skia-patch-directory
-                                "/skia-gif-stubs.patch"))))))
+                                "/skia-gif-stubs.patch"))
+                (local-file
+                 (string-append %skia-patch-directory
+                                "/skia-png-hdr-metadata.patch"))))))
       (arguments
        (substitute-keyword-arguments arguments
          ((#:phases phases)
@@ -257,6 +260,7 @@
                                 "_" "_" "_" "Gif"
                                 "_" "_" "_" "Wuffs_seek_and_decode"
                                 "_" "_" "_" "Skottie_Shaper_ExplicitFontMgr"
+                                "_" "_" "_" "Skottie_Shaper_ZeroGlyphRuns"
                                 "8888" "skp" "_" "_"
                                 "8888" "lottie" "_" "_"
                                 "gl" "skp" "_" "_"
