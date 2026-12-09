@@ -124,7 +124,7 @@ compiler and toolchain.")
               "0wwwfdvyc9ssq885xjc08xs0kgdls48cqlrsw0g2d74sv68i6wkm")))))
     (package
       (name "emacs-ghostel")
-      (version "0.63.0")
+      (version "0.68.0")
       (source
        (origin
          (method git-fetch)
@@ -134,7 +134,7 @@ compiler and toolchain.")
          (file-name (git-file-name name version))
          (sha256
           (base32
-           "19qrjxsdx5ac9mpvzkidfq4vszlq4y6kafnl0cicpacvqm87mj6w"))))
+           "1sl9sv4w4ffyh3ga1qwi4y49gk4m00i101xmyy2aq8chn6wc2jqy"))))
       (build-system emacs-build-system)
       (arguments
        (list

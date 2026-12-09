@@ -80,8 +80,8 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
 (define-public emacs-ewm
   (package
     (name "emacs-ewm")
-    (properties '((commit . "3e836e81c12a313d4deab5f9dfb5622242b02b4f")))
-    (version (git-version "0.1.0" "36" (assoc-ref properties 'commit)))
+    (properties '((commit . "969c25ef77a373f4788ac81fc5260686509cd303")))
+    (version (git-version "0.1.0" "37" (assoc-ref properties 'commit)))
     (source
      (origin
        (method git-fetch)
@@ -90,7 +90,7 @@ extensions, such as @code{wlr-protocols} and @code{plasma-wayland-protocols}.")
               (commit (assoc-ref properties 'commit))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1ps4kn1jc9kra4rmvaa95khzri74zcpb9xphlwk3vpc8xfm7197z"))))
+        (base32 "1drb0frsmlzyjs0nq27kwklanf32g57kdyjcbhwf5fjrnqwcnz2a"))))
     (build-system cargo-build-system)
     (arguments
      (list #:install-source? #f

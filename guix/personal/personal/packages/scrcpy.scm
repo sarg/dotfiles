@@ -17,7 +17,7 @@
 (define-public scrcpy-server
   (package
    (name "scrcpy-server")
-   (version "5.0.1")
+   (version "5.1")
    (source (origin
             (method url-fetch)
             (uri (string-append "https://github.com/Genymobile/scrcpy"
@@ -26,7 +26,7 @@
             (file-name "scrcpy-server.jar")
             (sha256
              (base32
-              "0dn57gjn5dizpzbrgf31g969ka9bi0h12d6zx4gj3m8ik3vvckkn"))))
+              "0f8pbkqlg3j3ds42lc2x5b6y9zd0l92fyzjdngrms0afcg4q5nvs"))))
    (build-system copy-build-system)
    (home-page "https://github.com/Genymobile/scrcpy")
    (synopsis "Server component for scrcpy")
@@ -37,7 +37,7 @@ to communicate with Android devices.")
 (define-public scrcpy
   (package
    (name "scrcpy")
-   (version "5.0.1")
+   (version "5.1")
    (source (origin
             (method git-fetch)
             (uri (git-reference
@@ -45,7 +45,7 @@ to communicate with Android devices.")
                   (commit (string-append "v" version))))
             (file-name (git-file-name name version))
             (sha256
-             (base32 "062fnhm5pj39cxygs276zqw780blfw6rf850r442iw587a63fsyf"))))
+             (base32 "0pa9iybpfrzmmnqc5yvsf7clvbkcdx74ryaqki319r9mhyl26vip"))))
    (build-system meson-build-system)
    (native-inputs (list pkg-config scrcpy-server))
    (inputs (list ffmpeg sdl3 libusb libdecor adb))

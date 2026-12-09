@@ -730,7 +730,7 @@ its @code{ReadyForQuery} message has been consumed.")
 (define-public emacs-clutch
   (package
     (name "emacs-clutch")
-    (version "0.6.0")
+    (version "0.8.5")
     (source
      (origin
        (method git-fetch)
@@ -739,7 +739,7 @@ its @code{ReadyForQuery} message has been consumed.")
               (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "1ygdjfx9shklan2sx3zhkpn24f0pqmcrhr0zlca2b5k95v5s0qsi"))))
+        (base32 "0x1qlniscs0fy44xcj1ng8hv2hcmbzl56yar3vd8x5b4l6mhx89p"))))
     (build-system emacs-build-system)
     (propagated-inputs (list emacs-transient))
     (home-page "https://github.com/LuciusChen/clutch")
@@ -893,7 +893,7 @@ with a Chrome (MV3) extension.")
     (license license:gpl3)))
 
 (define-public emacs-next-pwayl
-  (let ((commit "5b2940417ac763ed15f300e761206370c5cfd3af"))
+  (let ((commit "634a780b39ef80c866a49ef74967952e85dd8620"))
     (package/inherit emacs-next
       (name "emacs-next-pwayl")
       (version (git-version "32.0.50" "0" commit))
@@ -906,7 +906,7 @@ with a Chrome (MV3) extension.")
                 (commit commit)))
          (file-name (git-file-name name version))
          (sha256
-          (base32 "15n9pvi2f5rp3maqz0cxms705y9mqlmla78qzavri596njhr6rlp"))
+          (base32 "0s073bw6l4gmbzmjzffapd0iiqfar4m1hidn2w8qkhn61167vw4f"))
          ;; The pwayl fork already includes canvas image support; this patch
          ;; adds the Skia-specific refresh path that keeps img->skia_data in
          ;; sync with the canvas pixel buffer.
@@ -977,6 +977,13 @@ with a Chrome (MV3) extension.")
                                 "files-tests-auto-mode-alist"))
                   (skip-tests "test/lisp/tar-mode-tests.el"
                               '("tar-mode-test-tar-extract-gz"))
+                  ;; Since upstream commit 43268193174 ("Don't try to
+                  ;; expand tty root frames"), `set-frame-width' signals on
+                  ;; a tty root frame, which is what these batch tests use.
+                  (skip-tests "test/lisp/xt-mouse-tests.el"
+                              '("xt-mouse-tracking-basic"
+                                "xt-mouse-tracking-sgr"
+                                "xt-mouse-tracking-utf-8"))
                   ;; The stderr pipe process sentinel is never called here, so
                   ;; `process-test-stderr-filter' fails on this snapshot.
                   (skip-tests "test/src/process-tests.el"
