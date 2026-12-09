@@ -169,7 +169,7 @@ I use only the sops package which is in main guix channel now.
     (modify-services %base-services
       <<modify-system-service>>))))
 #+end_src
-** COMMENT greetd
+** greetd
 #+begin_src scheme :noweb-ref system-use
 (guix build-system trivial)
 #+end_src
@@ -189,36 +189,46 @@ I use only the sops package which is in main guix channel now.
            (string-append #$output "/share/wayland-sessions/ewm.desktop")
            #:name "EWM"
            #:type "Application"
-           #:exec "emacs --fg-daemon -f ewm-start-module"
+           #:exec "shepherd --silent"
            #:comment
            '((#f "Emacs Wayland Manager")))))))
   (license #f) (home-page #f) (synopsis #f) (description #f))
 #+end_src
 #+begin_src scheme :noweb-ref modify-system-service
-(delete login-service-type)
 (delete mingetty-service-type)
 (delete console-font-service-type)
 #+end_src
 #+begin_src scheme :noweb-ref system-service
+(service
+ noctalia-greeter-service-type
+ (noctalia-greeter-configuration
+  (cursor (noctalia-greeter-cursor-configuration
+           (package (pkg "bibata-cursor-theme"))
+           (theme "Bibata-Modern-Ice")
+           (size 24)))
+  (passwordless-sync-users '("sarg"))))
+
 (service greetd-service-type
         (greetd-configuration
-         (greeter-supplementary-groups '("input"))
+         (greeter-supplementary-groups '("video" "input"))
          (terminals
           (list (greetd-terminal-configuration
                  (terminal-vt "1"))
                 (greetd-terminal-configuration
                  (terminal-vt "2")
                  (terminal-switch #t)
+                 (extra-shepherd-requirement '(elogind))
                  (default-session-command
-                   (file-append (pkg "tuigreet") "/bin/tuigreet")))
+                   (greetd-noctalia-greeter-session
+                    (extra-args '("--user" "sarg")))))
                 (greetd-terminal-configuration
                  (terminal-vt "3"))))))
 #+end_src
 ** base
 #+begin_src scheme :noweb-ref modify-system-service
-(mingetty-service-type
- config =>
- (auto-login-to-tty config "tty1" "sarg"))
+;; (mingetty-service-type
+;;  config =>
+;;  (auto-login-to-tty config "tty1" "sarg"))
 
 (guix-service-type
  config =>
@@ -1863,7 +1873,7 @@ choose_entry() {
   (pinentry-start))
 #+end_src
 
-** fingerprint
+** COMMENT fingerprint
 #+begin_src scheme :noweb-ref system-use
 (gnu services authentication)
 #+end_src
@@ -1888,6 +1898,7 @@ choose_entry() {
 "emacs-ewm" "noctalia-shell"
 #+end_src
 #+begin_src scheme :noweb-ref guix-srv
+(service home-wayland-service-type)
 (simple-service
  'emacs
  home-shepherd-service-type
@@ -1896,22 +1907,7 @@ choose_entry() {
     (provision '(emacs))
     (requirement '(dbus))
     (start #~(make-forkexec-constructor (list "emacs" "--fg-daemon" "-f" "ewm-start-module")))
-    (stop #~(make-kill-destructor)))
-
-  (shepherd-service
-    (provision '(wayland-display))
-    (requirement '(emacs))
-    (modules '((ice-9 popen)))
-    (start
-     #~(lambda _
-         (sleep 10)
-         (let* ((port (open-pipe* OPEN_READ "emacsclient" "--eval" "(getenv \"WAYLAND_DISPLAY\")"))
-                (value (read port))
-                (status (close-pipe port)))
-           (unless (zero? status)
-             (error "emacsclient failed" status))
-           (setenv "WAYLAND_DISPLAY" value))))
-    (stop #~(lambda _ (unsetenv "WAYLAND_DISPLAY"))))))
+    (stop #~(make-kill-destructor)))))
 #+end_src
 #+begin_src elisp
 (when (daemonp)
@@ -2375,6 +2371,7 @@ home-emacs
 "emacs-clojure-ts-mode"
 "emacs-closql"
 "emacs-code-review"
+"emacs-colorful-mode"
 "emacs-cond-let"
 "emacs-consult"
 "emacs-consult-dash"
@@ -2647,9 +2644,9 @@ home-emacs
 #+end_src
 ** init.el
 #+begin_src scheme :noweb-ref guix-pin
-(pin "doomemacs-modules"
-     #:commit "1fdcee0dbf43e9e3ff299549aead79e4f2c15489"
-     #:hash "0n7midx95nlyxpb3xqp6fvjb0danfhdfn7j7w1yi40ymibd3mwym")
+;; (pin "doomemacs-modules"
+;;      #:commit "cc7858e9f840c3fb4d40e4b31ec61d3f866caa7e"
+;;      #:hash "0rdisbj8ay2cas8wbwhaswg8klsvc1g6gg5wjlswi9cdzf0399f5")
 #+end_src
 #+begin_src elisp :tangle init.el
 ;; generated from config.org
@@ -2724,8 +2721,8 @@ home-emacs
 #+end_src
 #+begin_src scheme :noweb-ref guix-pin
 (pin "emacs-doom-themes"
-     #:commit "53645a905dfb3055db52f5d418d5ef612027e062"
-     #:hash "1pqmk6mi1nk3axkb0zfcy7x8vqz5984km0vqp6mmh0sd2ysc4rdl")
+     #:commit "0177f6cb960f347dc354f83780e8328a2c03f5a5"
+     #:hash "04a02fg76p0f3ri7gyzgqrqgn8f3xn23cm95mkdl2p7ww8k07r3m")
 #+end_src
 #+begin_src elisp
 (use-package doom-themes
@@ -2955,13 +2952,13 @@ gtk-font-name="Fira Code 12"
 #!/bin/sh
 export WAYLAND_DISPLAY=$(
     cd $XDG_RUNTIME_DIR
-    ls -1 wayland-ewm-* | grep -v lock
+    ls -1 wayland-* | grep -v lock
 )
 noctalia msg theme-mode-set $([ "$1" = "light" ] && echo light || echo dark)
 noctalia msg wallpaper-set ~/Pictures/Wallpapers/$1.jpg
 #+end_src
 
-#+RESULTS[f37ddc021d4e87ba0b0b8b132afe5555d65bdbb1]:
+#+RESULTS[0b264239a94192fa7a171ca0511bb431d9308e2d]:
 #+begin_src text :noweb-ref guix-file
 (".local/share/darkman/noctalia.sh"
 ,(chmod-computed-file (mixed-text-file
@@ -2969,7 +2966,7 @@ noctalia msg wallpaper-set ~/Pictures/Wallpapers/$1.jpg
 "#!/bin/sh\n"
 "export WAYLAND_DISPLAY=$(\n"
 "    cd $XDG_RUNTIME_DIR\n"
-"    ls -1 wayland-ewm-* | grep -v lock\n"
+"    ls -1 wayland-* | grep -v lock\n"
 ")\n"
 "noctalia msg theme-mode-set $([ \"$1\" = \"light\" ] && echo light || echo dark)\n"
 "noctalia msg wallpaper-set ~/Pictures/Wallpapers/$1.jpg") #o744))
