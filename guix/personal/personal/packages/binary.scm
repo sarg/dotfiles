@@ -319,7 +319,7 @@ command-line programs gsutil and gcloud among others.")
 (define-public python-ty
   (package
     (name "python-ty")
-    (version "1.4.0")
+    (version "1.5.0")
     (source
      (origin
        (method url-fetch)
@@ -327,7 +327,7 @@ command-line programs gsutil and gcloud among others.")
              "https://github.com/astral-sh/ty/releases/download/" version
              "/ty-x86_64-unknown-linux-gnu.tar.gz"))
        (sha256
-        (base32 "05fwk22xyr9lk0gadkz85yrr81qqp0a26gfwd1sld9hfcx7cpy3k"))))
+        (base32 "0bjyx48s7dcqr69w87gf6qw131i76jg729vgzim7rpn1xk6vn3yy"))))
     (properties '((upstream-name . "ty")))
     (build-system binary-build-system)
     (supported-systems '("x86_64-linux"))
